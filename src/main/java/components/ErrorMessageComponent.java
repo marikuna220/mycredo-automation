@@ -17,8 +17,7 @@ public class ErrorMessageComponent extends BasePage {
 
     private final By fieldErrorLocator = By.cssSelector("crd-error.form-field-error");
 
-    private final By credentialsErrorLocator =
-            By.xpath("//*[contains(normalize-space(text()), 'მონაცემები არასწორია')]");
+    private final By credentialsErrorLocator = By.id("growlText");
 
     private final WebDriverWait credentialsWait;
 
