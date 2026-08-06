@@ -2,6 +2,8 @@ package base;
 
 import driver.DriverFactory;
 import io.qameta.allure.Allure;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
@@ -11,6 +13,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import utils.ConfigReader;
 
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
@@ -18,15 +21,16 @@ import java.time.Duration;
 public abstract class BaseTest {
 
     protected WebDriver driver;
+    private static final Logger LOGGER = LogManager.getLogger(BaseTest.class);
 
-    private static final String NEW_SITE_URL = "https://mycredo.ge/landing/main/auth";
-    private static final By OLD_SITE_LINK = By.cssSelector("a[href*='old.mycredo.ge']");
+    private static final By OLD_SITE_LINK = By.cssSelector("a[href*='" + ConfigReader.getOldSiteUrlPart() + "']");
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
         DriverFactory.initDriver();
         driver = DriverFactory.getDriver();
-        driver.get(NEW_SITE_URL);
+        LOGGER.info("ვხსნით: {}", ConfigReader.getBaseUrl());
+        driver.get(ConfigReader.getBaseUrl());
 
         navigateToOldSiteViaBanner();
     }
@@ -49,12 +53,14 @@ public abstract class BaseTest {
         }
 
         new WebDriverWait(driver, Duration.ofSeconds(15))
-                .until(ExpectedConditions.urlContains("old.mycredo.ge"));
+                .until(ExpectedConditions.urlContains(ConfigReader.getOldSiteUrlPart()));
+        LOGGER.info("გადავედით ძველ საიტზე: {}", driver.getCurrentUrl());
     }
 
     @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
         if (result.getStatus() == ITestResult.FAILURE && driver != null) {
+            LOGGER.error("ტესტი ჩავარდა: {}", result.getName());
             try {
                 byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
                 Allure.addAttachment("Screenshot - " + result.getName(), new ByteArrayInputStream(screenshot));

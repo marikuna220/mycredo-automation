@@ -5,20 +5,40 @@ import components.ErrorMessageComponent;
 import components.LanguageSelectorComponent;
 import constants.Language;
 import io.qameta.allure.Step;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
 
 import java.util.List;
 
-/**
- * Page Object კლასი MyCredo-ს ავტორიზაციის გვერდისთვის (ძველი საიტი,
- * old.mycredo.ge, საიდანაც ხელმისაწვდომია ქართული/მეგრული/სვანური).
- */
 public class LoginPage extends BasePage {
 
-    private final By usernameField = By.id("userName");
-    private final By passwordField = By.id("newPass");
-    private final By loginButton = By.id("submitAuth");
+    @FindBy(id = "userName")
+    private WebElement usernameField;
+
+    @FindBy(id = "newPass")
+    private WebElement passwordField;
+
+    @FindBy(id = "submitAuth")
+    private WebElement loginButton;
+
+    @FindBy(id = "placeholderAuth")
+    private WebElement usernamePlaceholder;
+
+    @FindBy(id = "placeholderPass")
+    private WebElement passwordPlaceholder;
+
+    @FindBy(id = "forgotPass")
+    private WebElement forgotPasswordLink;
+
+    @FindBy(id = "togglePass")
+    private WebElement passwordVisibilityToggle;
+
+    @FindBy(xpath = "//button[normalize-space(text())='რეგისტრაცია']")
+    private WebElement registerButton;
+
+    @FindBy(css = "#authloading .block-header-caps-20")
+    private WebElement pageHeader;
 
     private final ErrorMessageComponent errorMessageComponent;
     private final LanguageSelectorComponent languageSelectorComponent;
@@ -47,7 +67,6 @@ public class LoginPage extends BasePage {
         return this;
     }
 
-
     @Step("'შესვლა' ღილაკზე დაწკაპუნება ან ვალიდაციის ხელით გამოწვევა")
     public void clickLogin() {
         if (isEnabled(loginButton)) {
@@ -58,14 +77,7 @@ public class LoginPage extends BasePage {
         }
     }
 
-    /**
-     * ცარიელი/invalid required ველისთვის ეს UI არ იძლევა ტექსტურ
-     * ვალიდაციის შეცდომას - ერთადერთი ხილული ნიშანია submitAuth
-     * ღილაკის "disabled" მდგომარეობა და ველზე დამატებული Angular-ის
-     * "ng-invalid"/"ng-touched" კლასები. გამოსადეგია იმ სცენარებში,
-     * სადაც username ან password ცარიელია.
-     */
-    @Step("ცარიელი ველის ვალიდაციის შემოწმება (disabled ღილაკი + ng-invalid კლასი)")
+    @Step("ცარიელი ველის ვალიდაციის შემოწმება")
     public boolean isRequiredFieldValidationTriggered() {
         boolean buttonStillDisabled = !isEnabled(loginButton);
         boolean usernameMarkedInvalid = hasClass(usernameField, "ng-invalid")
@@ -75,7 +87,6 @@ public class LoginPage extends BasePage {
 
         return buttonStillDisabled && (usernameMarkedInvalid || passwordMarkedInvalid);
     }
-
 
     @Step("ავტორიზაციის მცდელობა")
     public void login(String username, String password) {
@@ -90,5 +101,36 @@ public class LoginPage extends BasePage {
 
     public boolean isAnyValidationErrorDisplayed() {
         return errorMessageComponent.isAnyErrorDisplayed();
+    }
+
+    @Step("'დაგავიწყდათ პაროლი' ლინკზე დაწკაპუნება")
+    public void clickForgotPassword() {
+        click(forgotPasswordLink);
+    }
+
+    @Step("'რეგისტრაცია' ღილაკზე დაწკაპუნება")
+    public void clickRegister() {
+        click(registerButton);
+    }
+
+    @Step("პაროლის ხილვადობის toggle-ზე დაწკაპუნება")
+    public void togglePasswordVisibility() {
+        click(passwordVisibilityToggle);
+    }
+
+    public String getPasswordFieldType() {
+        return waitForVisibility(passwordField).getAttribute("type");
+    }
+
+    public String getUsernamePlaceholderText() {
+        return getText(usernamePlaceholder);
+    }
+
+    public String getPasswordPlaceholderText() {
+        return getText(passwordPlaceholder);
+    }
+
+    public boolean isPageHeaderDisplayed() {
+        return isDisplayed(pageHeader);
     }
 }

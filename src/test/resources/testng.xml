@@ -8,4 +8,16 @@
         </classes>
     </test>
 
+    <test name="LoginPageUiCasesTest">
+        <classes>
+            <class name="tests.LoginPageUiTests"/>
+        </classes>
+    </test>
+
+    <test name="ApiCasesTest">
+        <classes>
+            <class name="api.ApiTests"/>
+        </classes>
+    </test>
+
 </suite>

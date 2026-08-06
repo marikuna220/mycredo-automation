@@ -6,14 +6,13 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.ConfigReader;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ErrorMessageComponent extends BasePage {
-
-    private static final int CREDENTIALS_ERROR_TIMEOUT_SECONDS = 20;
 
     private final By fieldErrorLocator = By.cssSelector("crd-error.form-field-error");
 
@@ -23,7 +22,8 @@ public class ErrorMessageComponent extends BasePage {
 
     public ErrorMessageComponent(WebDriver driver) {
         super(driver);
-        this.credentialsWait = new WebDriverWait(driver, Duration.ofSeconds(CREDENTIALS_ERROR_TIMEOUT_SECONDS));
+        this.credentialsWait = new WebDriverWait(driver,
+                Duration.ofSeconds(ConfigReader.getCredentialsErrorTimeoutSeconds()));
     }
 
     @Step("ვალიდაციის შეცდომის მესიჯების წაკითხვა")
